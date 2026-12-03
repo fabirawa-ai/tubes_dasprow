@@ -1,5 +1,5 @@
 #DEFINISI DAN SPESIFIKASI TYPE
-#DEFINISI DAN SPESIFIKASI TYPE
+
 
 type Aktivitas = tuple[int, str, int | str]
 type Riwayat = tuple[Aktivitas, ...]
