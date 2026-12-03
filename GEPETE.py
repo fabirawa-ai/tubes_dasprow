@@ -1,6 +1,17 @@
+#DEFINISI DAN SPESIFIKASI TYPE
+type Aktivitas = tuple[int, str, int | str]
+type Riwayat = tuple[Aktivitas, ...]
+type Akun = tuple[int, str, str, int, int, int, int, int, int, int, int, int, Riwayat]
+type DaftarAkun = tuple[Akun, ...]
+type Hasil = tuple[bool, str, Akun | DaftarAkun | None]
+type Aktivitas = tuple[int, str, int | str]
+type Riwayat = tuple[Aktivitas, ...]
+type Akun = tuple[int, str, str, int, int, int, int, int, int, int, int, int, Riwayat]
+type DaftarAkun = tuple[Akun, ...]
+type Hasil = tuple[bool, str, Akun | DaftarAkun | None]
 
+#DEFINISI DAN SPESIFIKASI KONSTRUKTOR
 
-# KONSTANTA SEBAGAI PENGGANTI VARIABLE
 
 def harga_paket(): return 500000
 def kuota_gratis(): return 1000
@@ -45,7 +56,7 @@ def minimum(a, b): return a if a <= b else b
 def minimum_tiga(a, b, c): return minimum(a, minimum(b, c))
 
 
-#KONSTRUKTOR
+
 
 def buat_akun(id_akun, nama, paket, kuota, kupon_paket, kupon_reset,
               rangkaian_bulan, rangkaian_periode, total_waktu,
@@ -54,6 +65,8 @@ def buat_akun(id_akun, nama, paket, kuota, kupon_paket, kupon_reset,
             rangkaian_bulan, rangkaian_periode, total_waktu,
             waktu_periode, waktu_paket, total_kupon_paket, riwayat)
 
+
+##DEFINISI DAN SPESIFIKASI SELEKTOR
 
 def take_id(a): return a[0]
 def take_nama(a): return a[1]
@@ -70,7 +83,7 @@ def take_total_kupon_paket(a): return a[11]
 def take_riwayat(a): return a[12]
 
 
-## FUNGSI UNTUK MENGUPDATE AKUN
+
 
 def set_field(a, indeks, nilai):
     return a[:indeks] + (nilai,) + a[indeks + 1:]
@@ -92,7 +105,7 @@ def reset_periode(a):
     return set_waktu_periode(set_rangkaian_periode(a, nol()), nol())
 
 
-# PREDIKAT
+# #DEFINISI DAN SPESIFIKASI PREDIKAT
 
 def akun_gratis(a): return take_paket(a) == paket_gratis()
 def akun_premium(a): return take_paket(a) == paket_premium()
@@ -102,7 +115,7 @@ def kapasitas_kuota(a): return kuota_gratis() if akun_gratis(a) else kuota_premi
 def kuota_full(a): return take_kuota(a) == kapasitas_kuota(a)
 
 
-# ACCOUNT HANDLING
+
 
 def cek_registered_id(daftar, id_akun):
     if daftar == (): return False
@@ -133,7 +146,7 @@ def simpan_akun(daftar, akun_baru):
     return (daftar[0],) + simpan_akun(daftar[1:], akun_baru)
 
 
-# HISTORY HANDLING
+
 
 def add_riwayat(a, aktivitas):
     return set_field(a, 12, take_riwayat(a) + (aktivitas,))
@@ -156,7 +169,7 @@ def tampilkan_riwayat(riwayat):
             + tampilkan_riwayat(riwayat[1:]))
 
 
-# REG AND LOG HANDLING
+
 
 def registrasi_akun(id_akun, nama):
     return buat_akun(id_akun, nama, paket_gratis(), kuota_gratis(),
@@ -177,7 +190,7 @@ def login(daftar, id_akun):
     return (False, "ID tidak terdaftar", None)
 
 
-# PAYMENT AND SUBSCRIBSION HANDLING
+
 
 def cek_nominal_pembayaran(nominal): return nominal == harga_paket()
 
@@ -214,7 +227,7 @@ def ganti_paket(a, paket_baru):
     return (False, "Paket tidak dikenal", a)
 
 
-# CHAT HANDLING
+
 
 def hitung_karakter(pesan): return panjang(pesan)
 def buat_jawaban(pesan): return ulang_teks("ABCD", hitung_karakter(pesan))
@@ -231,7 +244,7 @@ def kirim_chat(a, pesan):
                   "chat", hitung_kuota_chat(pesan)))
 
 
-# PACKAGE COUPON HANDLING
+
 
 def tambah_rangkaian_bulan(a):
     return set_rangkaian_bulan(a, take_rangkaian_bulan(a) + 1)
@@ -260,7 +273,7 @@ def reedem_kupon_paket(a):
                 "redeem_kupon_paket"))
 
 
-# RESET COUPON HANDLING
+
 
 def tambah_rangkaian_periode(a):
     return set_rangkaian_periode(a, take_rangkaian_periode(a) + 1)
@@ -284,7 +297,7 @@ def reedem_kupon_reset(a):
                 set_kupon_reset(a, take_kupon_reset(a) - 1))), "redeem_kupon_reset"))
 
 
-# TIME HANDLING
+
 
 def pulihkan_kuota(a): return set_kuota(a, kapasitas_kuota(a))
 
@@ -381,7 +394,7 @@ def maju(a, jumlah_jam):
             maju_rekursif(a, jumlah_jam))
 
 
-# ACCOUNT INFORMATION HANDLING
+
 
 def show_kuota(a):
     return "Kuota: " + angka_ke_teks(take_kuota(a)) + " / " + angka_ke_teks(kapasitas_kuota(a))
