@@ -1,9 +1,6 @@
 #DEFINISI DAN SPESIFIKASI TYPE
-type Aktivitas = tuple[int, str, int | str]
-type Riwayat = tuple[Aktivitas, ...]
-type Akun = tuple[int, str, str, int, int, int, int, int, int, int, int, int, Riwayat]
-type DaftarAkun = tuple[Akun, ...]
-type Hasil = tuple[bool, str, Akun | DaftarAkun | None]
+#DEFINISI DAN SPESIFIKASI TYPE
+
 type Aktivitas = tuple[int, str, int | str]
 type Riwayat = tuple[Aktivitas, ...]
 type Akun = tuple[int, str, str, int, int, int, int, int, int, int, int, int, Riwayat]
