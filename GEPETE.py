@@ -30,16 +30,31 @@ def jam_bulan(): return 720
 def jam_masa_paket(): return masa_paket() * jam_bulan()
 
 
+def konso(e, L): return (e,) + L
+
+
+def konsi(L, e):
+    if isEmpty(L): return (e,)
+    return konso(head(L), konsi(tail(L), e))
+
+
+def konsli(L1, L2):
+    if isEmpty(L1): return L2
+    return konso(head(L1), konsli(tail(L1), L2))
+
+
+def konslo(L1, L2): return konsli(L2, L1)
+
+
 
 def panjang(teks):
-    if teks == "": return 0
-    return 1 + panjang(teks[1:])
+    if isEmpty(teks): return 0
+    return 1 + panjang(tail(teks))
 
 
 def angka_ke_teks(angka):
     if angka < 0: return "-" + angka_ke_teks(-angka)
-    if angka < 10:
-        return ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")[angka]
+    if angka < 10: return chr(ord("0") + angka)
     return angka_ke_teks(angka // 10) + angka_ke_teks(angka % 10)
 
 
@@ -65,25 +80,38 @@ def buat_akun(id_akun, nama, paket, kuota, kupon_paket, kupon_reset,
 
 ##DEFINISI DAN SPESIFIKASI SELEKTOR
 
-def take_id(a): return a[0]
-def take_nama(a): return a[1]
-def take_paket(a): return a[2]
-def take_kuota(a): return a[3]
-def take_kupon_paket(a): return a[4]
-def take_kupon_reset(a): return a[5]
-def take_rangkaian_bulan(a): return a[6]
-def take_rangkaian_periode(a): return a[7]
-def take_total_waktu(a): return a[8]
-def take_waktu_periode(a): return a[9]
-def take_waktu_paket(a): return a[10]
-def take_total_kupon_paket(a): return a[11]
-def take_riwayat(a): return a[12]
+def isEmpty(s): return s == () or s == ""
+
+
+def head(s): return s[0]
+
+
+def tail(s): return s[1:]
+
+
+def firstelement(s): return head(s)
+
+
+def take_id(a): return firstelement(a)
+def take_nama(a): return take_id(tail(a))
+def take_paket(a): return take_nama(tail(a))
+def take_kuota(a): return take_paket(tail(a))
+def take_kupon_paket(a): return take_kuota(tail(a))
+def take_kupon_reset(a): return take_kupon_paket(tail(a))
+def take_rangkaian_bulan(a): return take_kupon_reset(tail(a))
+def take_rangkaian_periode(a): return take_rangkaian_bulan(tail(a))
+def take_total_waktu(a): return take_rangkaian_periode(tail(a))
+def take_waktu_periode(a): return take_total_waktu(tail(a))
+def take_waktu_paket(a): return take_waktu_periode(tail(a))
+def take_total_kupon_paket(a): return take_waktu_paket(tail(a))
+def take_riwayat(a): return take_total_kupon_paket(tail(a))
 
 
 
 
 def set_field(a, indeks, nilai):
-    return a[:indeks] + (nilai,) + a[indeks + 1:]
+    if indeks == 0: return konso(nilai, tail(a))
+    return konso(head(a), set_field(tail(a), indeks - 1, nilai))
 
 
 def set_paket(a, v): return set_field(a, 2, v)
@@ -115,38 +143,36 @@ def kuota_full(a): return take_kuota(a) == kapasitas_kuota(a)
 
 
 def cek_registered_id(daftar, id_akun):
-    if daftar == (): return False
-    if take_id(daftar[0]) == id_akun: return True
-    return cek_registered_id(daftar[1:], id_akun)
+    if isEmpty(daftar): return False
+    if take_id(firstelement(daftar)) == id_akun: return True
+    return cek_registered_id(tail(daftar), id_akun)
 
 
-def add_akun(daftar, akun_baru):
-    if daftar == (): return (akun_baru,)
-    return (daftar[0],) + add_akun(daftar[1:], akun_baru)
+def add_akun(daftar, akun_baru): return konsi(daftar, akun_baru)
 
 
 def cari_akun(daftar, id_akun):
-    if daftar == (): return None
-    if take_id(daftar[0]) == id_akun: return daftar[0]
-    return cari_akun(daftar[1:], id_akun)
+    if isEmpty(daftar): return None
+    if take_id(firstelement(daftar)) == id_akun: return firstelement(daftar)
+    return cari_akun(tail(daftar), id_akun)
 
 
 def jumlah_akun(daftar):
-    if daftar == (): return 0
-    return 1 + jumlah_akun(daftar[1:])
+    if isEmpty(daftar): return 0
+    return 1 + jumlah_akun(tail(daftar))
 
 
 def simpan_akun(daftar, akun_baru):
-    if daftar == (): return ()
-    if take_id(daftar[0]) == take_id(akun_baru):
-        return (akun_baru,) + daftar[1:]
-    return (daftar[0],) + simpan_akun(daftar[1:], akun_baru)
+    if isEmpty(daftar): return ()
+    if take_id(firstelement(daftar)) == take_id(akun_baru):
+        return konso(akun_baru, tail(daftar))
+    return konso(firstelement(daftar), simpan_akun(tail(daftar), akun_baru))
 
 
 
 
 def add_riwayat(a, aktivitas):
-    return set_field(a, 12, take_riwayat(a) + (aktivitas,))
+    return set_field(a, 12, konsi(take_riwayat(a), aktivitas))
 
 
 def catat(a, jenis, detail=""):
@@ -160,10 +186,11 @@ def detail_riwayat_ke_teks(detail):
 
 
 def tampilkan_riwayat(riwayat):
-    if riwayat == (): return ""
-    return (angka_ke_teks(riwayat[0][0]) + " | " + riwayat[0][1] + " | "
-            + detail_riwayat_ke_teks(riwayat[0][2]) + "\n"
-            + tampilkan_riwayat(riwayat[1:]))
+    if isEmpty(riwayat): return ""
+    return (angka_ke_teks(firstelement(firstelement(riwayat))) + " | "
+            + firstelement(tail(firstelement(riwayat))) + " | "
+            + detail_riwayat_ke_teks(firstelement(tail(tail(firstelement(riwayat))))) + "\n"
+            + tampilkan_riwayat(tail(riwayat)))
 
 
 
@@ -417,16 +444,16 @@ def show_account_information(a):
 
 
 def show_daftar_akun(daftar):
-    if daftar == (): return ""
-    return ("- " + angka_ke_teks(take_id(daftar[0])) + " | "
-            + take_nama(daftar[0]) + " | " + take_paket(daftar[0]) + "\n"
-            + show_daftar_akun(daftar[1:]))
+    if isEmpty(daftar): return ""
+    return ("- " + angka_ke_teks(take_id(firstelement(daftar))) + " | "
+            + take_nama(firstelement(daftar)) + " | " + take_paket(firstelement(daftar)) + "\n"
+            + show_daftar_akun(tail(daftar)))
 
 
 
 
 def data_skenario():
-    return (registrasi_akun(101, "Budi"), registrasi_akun(102, "Sinta"))
+    return konso(registrasi_akun(101, "Budi"), konso(registrasi_akun(102, "Sinta"), ()))
 
 
 # APLIKASI
@@ -439,8 +466,8 @@ print(kirim_chat(cari_akun(data_skenario(), 101), "halo"))
 print(kirim_chat(cari_akun(data_skenario(), 101), ""))
 print(aktivasi_premium(cari_akun(data_skenario(), 101), harga_paket(), status_berhasil()))
 print(aktivasi_premium(cari_akun(data_skenario(), 101), 100000, status_berhasil()))
-print(take_paket(maju(aktivasi_premium(cari_akun(data_skenario(), 101), harga_paket(), status_berhasil())[2], jam_masa_paket())[2]))
+print(take_paket(firstelement(tail(tail(maju(firstelement(tail(tail(aktivasi_premium(cari_akun(data_skenario(), 101), harga_paket(), status_berhasil())))), jam_masa_paket()))))))
 print(reedem_kupon_paket(set_kupon_paket(registrasi_akun(101, "Cici"), 1)))
 print(reedem_kupon_reset(set_kupon_reset(set_kuota(registrasi_akun(101, "Cici"), 500), 1)))
 print(show_account_information(registrasi_akun(103, "Budi")))
-print(maju(registrasi_akun(108,"yanto"), 70))
+print(maju(registrasi_akun(108, "yanto"), 70))
