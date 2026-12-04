@@ -458,16 +458,115 @@ def data_skenario():
 
 # APLIKASI
 
+def garis(simbol): return ulang_teks(simbol, 56)
 
-print(registrasi(data_skenario(), 101, "Cici"))
-print(login(data_skenario(), 101))
-print(login(data_skenario(), 999))
-print(kirim_chat(cari_akun(data_skenario(), 101), "halo"))
-print(kirim_chat(cari_akun(data_skenario(), 101), ""))
-print(aktivasi_premium(cari_akun(data_skenario(), 101), harga_paket(), status_berhasil()))
-print(aktivasi_premium(cari_akun(data_skenario(), 101), 100000, status_berhasil()))
-print(take_paket(firstelement(tail(tail(maju(firstelement(tail(tail(aktivasi_premium(cari_akun(data_skenario(), 101), harga_paket(), status_berhasil())))), jam_masa_paket()))))))
-print(reedem_kupon_paket(set_kupon_paket(registrasi_akun(101, "Cici"), 1)))
-print(reedem_kupon_reset(set_kupon_reset(set_kuota(registrasi_akun(101, "Cici"), 500), 1)))
-print(show_account_information(registrasi_akun(103, "Budi")))
-print(maju(registrasi_akun(108, "yanto"), 70))
+
+def judul_bagian(teks):
+    return "\n" + garis("=") + "\n " + teks + "\n" + garis("=")
+
+
+def judul_kasus(nomor, deskripsi):
+    return "\n[" + angka_ke_teks(nomor) + "] " + deskripsi + "\n" + garis("-")
+
+
+def teks_status(berhasil): return "BERHASIL" if berhasil else "GAGAL"
+
+
+def teks_hasil(hasil):
+    return "Status : " + teks_status(hasil[0]) + "\nPesan  : " + hasil[1]
+
+
+def gabung_detail(detail):
+    if detail == "": return ""
+    return "\n" + detail
+
+
+def laporan(nomor, deskripsi, hasil, detail):
+    return (judul_kasus(nomor, deskripsi) + "\n"
+            + teks_hasil(hasil) + gabung_detail(detail(hasil)))
+
+
+# --- Pemilih detail tambahan (menerima Hasil, mengembalikan teks) -------
+
+def tanpa_detail(h): return ""
+def detail_daftar(h): return "Daftar akun:\n" + show_daftar_akun(h[2])[:-1]
+def detail_akun(h): return show_account_information(h[2])
+def detail_kuota(h): return show_kuota(h[2])
+def detail_paket(h): return "Paket  : " + take_paket(h[2])
+def detail_paket_kuota(h): return detail_paket(h) + "\n" + show_kuota(h[2])
+def detail_paket_kupon(h): return detail_paket(h) + "\n" + show_kupon(h[2])
+
+
+def detail_akun_riwayat(h):
+    return (show_account_information(h[2])
+            + "\n\nRiwayat (waktu | aktivitas | detail):\n"
+            + show_riwayat(h[2])[:-1])
+
+
+# --- Data uji ------------------------------------------------------------
+
+def akun_budi(): return cari_akun(data_skenario(), 101)
+def akun_cici(): return registrasi_akun(101, "Cici")
+def akun_cici_kuota_500(): return set_kuota(akun_cici(), 500)
+def akun_premium_baru(): return aktivasi_premium(akun_budi(), harga_paket(), status_berhasil())[2]
+
+
+# --- Skenario -------------------------------------------------------------
+
+print(judul_bagian("SIMULASI SISTEM LANGGANAN CHATBOT"))
+
+
+print(judul_bagian("BAGIAN 1 : REGISTRASI DAN LOGIN"))
+
+print(laporan(1, "Registrasi dengan ID yang sudah dipakai",
+              registrasi(data_skenario(), 101, "Cici"), detail_daftar))
+
+print(laporan(2, "Login dengan ID terdaftar (101)",
+              login(data_skenario(), 101), detail_akun))
+
+print(laporan(3, "Login dengan ID tidak terdaftar (999)",
+              login(data_skenario(), 999), tanpa_detail))
+
+
+print(judul_bagian("BAGIAN 2 : CHAT DAN KUOTA"))
+
+print(laporan(4, "Kirim pesan \"halo\" (4 karakter x 5 = 20 kuota)",
+              kirim_chat(akun_budi(), "halo"), detail_kuota))
+
+print(laporan(5, "Kirim pesan kosong",
+              kirim_chat(akun_budi(), ""), tanpa_detail))
+
+
+print(judul_bagian("BAGIAN 3 : PAKET PREMIUM"))
+
+print(laporan(6, "Aktivasi premium dengan nominal sesuai (500000)",
+              aktivasi_premium(akun_budi(), harga_paket(), status_berhasil()),
+              detail_paket_kuota))
+
+print(laporan(7, "Aktivasi premium dengan nominal salah (100000)",
+              aktivasi_premium(akun_budi(), 100000, status_berhasil()),
+              tanpa_detail))
+
+print(laporan(8, "Premium berakhir otomatis setelah 720 jam (1 bulan)",
+              maju(akun_premium_baru(), jam_masa_paket()), detail_paket))
+
+
+print(judul_bagian("BAGIAN 4 : PENUKARAN KUPON"))
+
+print(laporan(9, "Tukar kupon paket (akun gratis, punya 1 kupon)",
+              reedem_kupon_paket(set_kupon_paket(akun_cici(), 1)),
+              detail_paket_kupon))
+
+print(laporan(10, "Tukar kupon reset (kuota 500, punya 1 kupon)",
+              reedem_kupon_reset(set_kupon_reset(akun_cici_kuota_500(), 1)),
+              detail_kuota))
+
+
+print(judul_bagian("BAGIAN 5 : INFORMASI AKUN DAN WAKTU"))
+
+print(laporan(11, "Tampilkan informasi akun baru",
+              (True, "Informasi akun ditampilkan", registrasi_akun(103, "Budi")),
+              detail_akun))
+
+print(laporan(12, "Majukan waktu 70 jam pada akun baru (yanto)",
+              maju(registrasi_akun(108, "yanto"), 70), detail_akun_riwayat))
